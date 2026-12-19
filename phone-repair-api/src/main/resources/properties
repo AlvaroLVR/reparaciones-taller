@@ -1,0 +1,5 @@
+spring.application.name=phone-repair-api
+spring.datasource.url=jdbc:mysql://localhost:3306/phone_repair_shop?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Europe/Madrid
+spring.datasource.username=TU_USUARIO_MYSQL
+spring.datasource.password=TU_CONTRASEÑA_MYSQL
+spring.jpa.hibernate.ddl-auto=validate

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Móvil — Gestión de Reparaciones</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <div>
+            <h1>Taller Móvil</h1>
+            <p class="subtitle">Control de órdenes, presupuestos y entregas</p>
+        </div>
+        <nav class="nav-tabs">
+            <button id="tabList" class="btn btn-primary" type="button">Listado de Órdenes</button>
+            <button id="tabNew" class="btn btn-outline" type="button">+ Nueva Orden</button>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div id="alertBox" class="alert hidden"></div>
+
+    <!-- PANTALLA 1: LISTADO DE ÓRDENES -->
+    <section id="viewList">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Órdenes visibles</span>
+                <strong id="kpiTotal" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">En taller</span>
+                <strong id="kpiActive" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Listos para entregar</span>
+                <strong id="kpiReady" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Saldo pendiente total</span>
+                <strong id="kpiBalance" class="kpi-value">0,00 €</strong>
+            </div>
+        </div>
+
+        <div class="toolbar card">
+            <div class="filter-pills" id="stateFilters">
+                <button class="pill active" data-state="">Todos</button>
+                <button class="pill" data-state="Recibido">Recibido</button>
+                <button class="pill" data-state="En reparación">En reparación</button>
+                <button class="pill" data-state="Listo">Listo</button>
+                <button class="pill" data-state="Entregado">Entregado</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Buscar por cliente, teléfono, marca o modelo...">
+                <button id="btnRefresh" class="btn btn-outline" type="button">Actualizar</button>
+            </div>
+        </div>
+
+        <div class="card table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ingreso</th>
+                    <th>Cliente / Teléfono</th>
+                    <th>Equipo</th>
+                    <th>Falla</th>
+                    <th>Estado</th>
+                    <th>Presupuesto</th>
+                    <th>Abonado</th>
+                    <th>Saldo</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="ordersBody">
+                <tr><td colspan="10" class="empty">Cargando órdenes...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- PANTALLA 2: NUEVA ORDEN -->
+    <section id="viewNew" class="hidden">
+        <form id="newOrderForm" class="card form-card">
+            <h2>Registrar Nueva Orden</h2>
+
+            <fieldset>
+                <legend>1. Datos del Cliente</legend>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="telephone">Teléfono / WhatsApp *</label>
+                        <div class="inline-input">
+                            <input type="text" id="telephone" maxlength="45" required placeholder="Ej. 612345678">
+                            <button type="button" id="btnLookupPhone" class="btn btn-outline">Buscar</button>
+                        </div>
+                        <small id="clientLookupHint" class="hint">Si el cliente ya vino antes, sus datos se cargarán solos.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="clientName">Nombre y Apellido *</label>
+                        <input type="text" id="clientName" maxlength="45" required placeholder="Ej. Juan Pérez">
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>2. Equipo</legend>
+                <div id="existingDeviceBox" class="form-group hidden">
+                    <label for="existingDeviceSelect">Equipos registrados de este cliente</label>
+                    <select id="existingDeviceSelect">
+                        <option value="">+ Registrar un equipo nuevo</option>
+                    </select>
+                </div>
+
+                <div id="newDeviceFields" class="form-row three-cols">
+                    <div class="form-group">
+                        <label for="brand">Marca *</label>
+                        <input type="text" id="brand" maxlength="45" placeholder="Ej. Apple, Samsung">
+                    </div>
+                    <div class="form-group">
+                        <label for="model">Modelo *</label>
+                        <input type="text" id="model" maxlength="45" placeholder="Ej. iPhone 13, Galaxy A54">
+                    </div>
+                    <div class="form-group">
+                        <label for="imei">IMEI (opcional)</label>
+                        <input type="text" id="imei" maxlength="45" placeholder="15 dígitos">
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>3. Diagnóstico y Presupuesto</legend>
+                <div class="form-group">
+                    <label for="description">Descripción de la falla *</label>
+                    <textarea id="description" rows="3" maxlength="400" required placeholder="Detalle del problema reportado y estado físico del equipo..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="budget">Presupuesto estimado (€) — opcional</label>
+                        <input type="number" id="budget" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="amountPaid">Seña / Abono inicial (€)</label>
+                        <input type="number" id="amountPaid" step="0.01" min="0" value="0">
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-actions">
+                <button type="button" id="btnCancelNew" class="btn btn-outline">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Orden</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<!-- MODAL DE PAGO Y PRESUPUESTO -->
+<div id="paymentModal" class="modal-backdrop hidden">
+    <div class="modal card">
+        <h3 id="modalTitle">Actualizar Presupuesto / Pago</h3>
+        <p id="modalSubtitle" class="subtitle"></p>
+        <form id="paymentForm">
+            <input type="hidden" id="modalOrderId">
+            <div class="form-group">
+                <label for="modalBudget">Presupuesto total (€)</label>
+                <input type="number" id="modalBudget" step="0.01" min="0" placeholder="Sin definir">
+            </div>
+            <div class="form-group">
+                <label for="modalAdditionalPaid">Registrar nuevo abono (€)</label>
+                <input type="number" id="modalAdditionalPaid" step="0.01" min="0" value="0">
+                <small id="modalCurrentPaidHint" class="hint"></small>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="btnCloseModal" class="btn btn-outline">Cerrar</button>
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
